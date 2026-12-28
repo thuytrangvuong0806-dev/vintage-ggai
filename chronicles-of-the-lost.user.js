@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.1.0
+// @version      2.2.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -666,8 +666,11 @@
         display: none !important;
       }
 
-      /* 3) TẮT BACKDROP-FILTER GÂY NHÒE NỀN */
-      html, body, app-root, app-root *, app-root *::before, app-root *::after {
+      /* 3) CHỈ TẮT BACKDROP-FILTER TRÊN CÁC VỎ CHÍNH (HẾT GIẬT KHI CUỘN) */
+      html, body, app-root, ms-app, ms-playground, ms-chunk-editor,
+      section.chunk-editor, section.chunk-editor-main, ms-chat-session,
+      ms-autoscroll-container, mat-sidenav-container, mat-sidenav-content,
+      .mat-drawer-container, .mat-drawer-content, .chat-view-container {
         backdrop-filter: none !important;
         -webkit-backdrop-filter: none !important;
       }
@@ -743,10 +746,9 @@
         background-image: none !important;
         color: var(--vw-text) !important;
         transform: none !important;
-        contain: none !important;
       }
 
-      /* 6) SÂN KHẤU ẢNH NỀN (KHÔNG NHÁY ẢNH CŨ — KHI CHƯA CÓ ẢNH CHỈ HIỆN NỀN CHUYỂN MỊN) */
+      /* 6) SÂN KHẤU ẢNH NỀN TÁCH LỚP GPU RIÊNG */
       #vw-bg-stage {
         position: fixed !important;
         top: 0 !important;
@@ -755,6 +757,8 @@
         pointer-events: none !important;
         overflow: hidden !important;
         background: var(--vw-base-grad) !important;
+        transform: translateZ(0);
+        will-change: transform;
       }
       #vw-bg-img {
         position: absolute !important;
@@ -964,9 +968,8 @@
       ms-chat-turn .turn-options,
       ms-chat-turn .chat-turn-options,
       ms-chat-turn .hover-actions,
-      ms-chat-turn .turn-footer,
-      ms-chat-turn div:not(.chat-turn-container):has(> ms-chat-turn-options),
-      ms-chat-turn div:not(.chat-turn-container):has(> button[aria-haspopup="menu"]) {
+      ms-chat-turn .turn-actions,
+      ms-chat-turn .turn-footer {
         background: transparent !important;
         background-color: transparent !important;
         box-shadow: none !important;
@@ -1038,7 +1041,7 @@
         z-index: 25 !important;
       }
 
-      /* Khung đọc giữ nguyên tỉ lệ gọn đẹp như cũ */
+      /* Khung đọc giữ nguyên tỉ lệ gọn đẹp + tối ưu mượt 60fps */
       ms-chat-turn {
         display: block !important;
         max-width: var(--vw-chat-width) !important;
@@ -1046,6 +1049,7 @@
         padding: 0 10px 0px 8px !important;
         box-sizing: border-box !important;
         background: transparent !important;
+        contain: layout style;
       }
       ms-chat-turn > div {
         background: transparent !important;
@@ -1053,18 +1057,16 @@
         box-shadow: none !important;
         padding: 0 !important;
       }
-      ms-chat-turn .chat-turn-container,
-      ms-chat-turn > div:not(:has(.chat-turn-container)) {
+      ms-chat-turn .chat-turn-container {
         display: block !important;
         background: var(--vw-card) !important;
         border: 1px solid var(--vw-border) !important;
         border-radius: 10px !important;
-        box-shadow: 0 6px 24px rgba(0, 0, 0, 0.24), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--vw-border-soft) !important;
+        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--vw-border-soft) !important;
         padding: 15px 18px !important;
         position: relative !important;
       }
-      ms-chat-turn[data-vw-role="user"] .chat-turn-container,
-      ms-chat-turn[data-vw-role="user"] > div:not(:has(.chat-turn-container)) {
+      ms-chat-turn[data-vw-role="user"] .chat-turn-container {
         background: var(--vw-card-user) !important;
         border-left: 2.5px solid var(--vw-accent) !important;
       }
@@ -1999,10 +2001,11 @@
 
   function detectAndMarkThought(turn) {
     let found = false;
-    turn.querySelectorAll('ms-thought-chunk, [class*="thought" i]').forEach((el) => {
-      el.setAttribute('data-vw-is-thought', '1');
+    const direct = turn.querySelectorAll('ms-thought-chunk, .thought-container, .thoughts-container, .thought-panel');
+    for (let i = 0; i < direct.length; i++) {
+      direct[i].setAttribute('data-vw-is-thought', '1');
       found = true;
-    });
+    }
 
     const panels = turn.querySelectorAll('mat-expansion-panel, details');
     for (let i = 0; i < panels.length; i++) {
@@ -2015,21 +2018,6 @@
       if (/^(thought|thoughts|thinking|thinking process|suy nghĩ)(\s*\(?[\d.,]+\s*s\)?)?$/i.test(clean)) {
         p.setAttribute('data-vw-is-thought', '1');
         found = true;
-      }
-    }
-
-    if (!found) {
-      const btns = turn.querySelectorAll('button');
-      for (let i = 0; i < btns.length; i++) {
-        const clean = (btns[i].textContent || '')
-          .replace(/\b(auto_awesome|spark|sparkles|expand_more|expand_less|keyboard_arrow_down|keyboard_arrow_up)\b/gi, '')
-          .replace(/\s+/g, ' ')
-          .trim();
-        if (/^(thought|thoughts|thinking)(\s*\(?[\d.,]+\s*s\)?)?$/i.test(clean)) {
-          const box = btns[i].closest('mat-expansion-panel, ms-prompt-chunk') || btns[i];
-          box.setAttribute('data-vw-is-thought', '1');
-          found = true;
-        }
       }
     }
     return found;
@@ -2045,9 +2033,9 @@
   }
 
   function extractProseText(turn, rawRole) {
-    const thoughtSel = '[data-vw-is-thought="1"], ms-thought-chunk, [class*="thought" i]';
+    const thoughtSel = '[data-vw-is-thought="1"], ms-thought-chunk, .thought-container, .thoughts-container, .thought-panel';
     const chunks = turn.querySelectorAll('ms-text-chunk, ms-cmark-node, ms-code-chunk');
-    let parts = [];
+    const parts = [];
     for (let i = 0; i < chunks.length; i++) {
       const c = chunks[i];
       if (c.closest(thoughtSel)) continue;
@@ -2074,12 +2062,10 @@
   }
 
   function readPageNativeTokens() {
-    const els = document.querySelectorAll('ms-token-count, .token-count, [class*="token"]');
-    for (let i = 0; i < els.length; i++) {
-      const m = (els[i].textContent || '').trim().match(/([\d.,]+)\s*(?:\/\s*[\d.,]+)?\s*tokens?/i);
-      if (m && m[1]) return m[1];
-    }
-    return '';
+    const el = document.querySelector('ms-token-count, .token-count');
+    if (!el) return '';
+    const m = (el.textContent || '').trim().match(/([\d.,]+)\s*(?:\/\s*[\d.,]+)?\s*tokens?/i);
+    return (m && m[1]) ? m[1] : '';
   }
 
   function refreshCounters(force = false) {
@@ -2096,6 +2082,21 @@
 
     const meta = allTurns.map((turn, idx) => {
       const tid = turn.id || turn.getAttribute('data-turn-id') || `idx_${idx}`;
+      const rawLen = (turn.textContent || '').length;
+      const cached = turnCache.get(turn);
+
+      // Đường tắt O(1): nếu độ dài chữ thẻ này không đổi -> dùng thẳng kết quả cũ, không quét DOM lại!
+      if (!force && cached && cached.rawLen === rawLen && cached.kind) {
+        return {
+          turn, idx, tid, rawLen,
+          rawRole: cached.rawRole,
+          hasThought: cached.hasThought,
+          prose: cached.prose,
+          kind: cached.kind,
+          fromFastCache: true
+        };
+      }
+
       const rawRole = detectRawRole(turn);
       const hasThought = rawRole !== 'user' ? detectAndMarkThought(turn) : false;
       const prose = extractProseText(turn, rawRole);
@@ -2113,7 +2114,7 @@
       }
 
       if (kind) knownKindById.set(tid, kind);
-      return { turn, idx, tid, rawRole, hasThought, prose, kind };
+      return { turn, idx, tid, rawLen, rawRole, hasThought, prose, kind, fromFastCache: false };
     });
 
     let virtualUnclassified = 0;
@@ -2141,7 +2142,7 @@
 
       turn.setAttribute('data-vw-role', kind === 'user' ? 'user' : 'model');
 
-      if (kind === 'thought') {
+      if (kind === 'thought') { turnCache.set(turn, { rawLen: m.rawLen, rawRole: m.rawRole, hasThought: true, prose: '', kind: 'thought' }); {
         turn.setAttribute('data-vw-thought-only', '1');
         turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
         continue;
@@ -2174,7 +2175,7 @@
         st = cached.st;
       } else {
         st = estimateCounts(prose);
-        turnCache.set(turn, { key, st });
+        turnCache.set(turn, { key, st, rawLen: m.rawLen, rawRole: m.rawRole, hasThought: m.hasThought, prose, kind });
         if (kind === 'reply') {
           bar.innerHTML = `
             <span class="vw-meta-left">✦ ~${st.tokens.toLocaleString('en-US')} tok · ${st.words.toLocaleString('en-US')} words</span>
@@ -2862,36 +2863,56 @@
    * ========================================================================= */
   function startObserver() {
     let timer = null;
+    let scrollTimer = null;
+    let lastScrollTs = 0;
+
     const runLight = () => {
       timer = null;
+      // Nếu người dùng đang vuốt cuộn thì hoãn lại, chờ dừng hẳn mới chạy -> 0 giật!
+      if (Date.now() - lastScrollTs < 350) {
+        timer = setTimeout(runLight, 360);
+        return;
+      }
       nukeFrozenLake();
-      tagSidebarsAndHistory();
       enhancePromptBar();
       refreshCounters(false);
     };
+
     const mo = new MutationObserver(() => {
       if (timer) return;
-      timer = setTimeout(runLight, 380);
+      timer = setTimeout(runLight, 550);
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
-    let scrollTimer = null;
+    // Trailing debounce: xóa hẹn giờ cũ mỗi khi còn đang cuộn -> chỉ cập nhật 1 lần khi dừng cuộn!
     document.addEventListener('scroll', () => {
-      if (scrollTimer) return;
+      lastScrollTs = Date.now();
+      clearTimeout(scrollTimer);
       scrollTimer = setTimeout(() => {
         scrollTimer = null;
         refreshCounters(false);
-      }, 260);
+      }, 340);
     }, { passive: true, capture: true });
 
-    setInterval(updateRunButtons, 650);
+    // Chỉ kiểm tra Sidebar khi bấm nút trên thanh công cụ (không gây reflow lúc đang đọc/cuộn!)
+    document.addEventListener('click', (e) => {
+      if (e.target && e.target.closest && e.target.closest('ms-playground-toolbar button, ms-toolbar button, header button, [data-vw-sidebar] a')) {
+        setTimeout(tagSidebarsAndHistory, 80);
+        setTimeout(tagSidebarsAndHistory, 300);
+      }
+    }, { passive: true });
+
+    setInterval(() => {
+      if (Date.now() - lastScrollTs < 400) return;
+      updateRunButtons();
+    }, 900);
   }
 
   async function init() {
     await loadPersistedCfg();
     loadFont('Monsieur La Doulaise');
     loadFont('Cormorant Garamond');
-loadFont('Great Vibes');
+    loadFont('Great Vibes');
     loadFont('Dancing Script');
     loadFont('Nunito');
     loadFont(cfg.customChatFont || cfg.chatFont);
@@ -2907,7 +2928,8 @@ loadFont('Great Vibes');
     startObserver();
     setTimeout(() => { snipeBackgroundBlockers(); refreshCounters(true); }, 900);
     setTimeout(() => { snipeBackgroundBlockers(); refreshCounters(true); }, 2400);
-    syncGithubRepo(!hadCache);
+    // Chỉ tự gọi lại GitHub khi chưa có cache (muốn cập nhật ảnh mới thì bấm nút Đồng bộ trong menu)
+    if (!hadCache) syncGithubRepo(false);
   }
 
   if (document.readyState === 'loading') {
