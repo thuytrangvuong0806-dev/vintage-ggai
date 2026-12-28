@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.2
+// @version      1.0.3
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -774,7 +774,7 @@
         box-shadow: none !important;
       }
       /* Chỉ bật nền đặc & viền khi menu trái/phải ĐANG MỞ */
-      [data-vw-sidebar="1"], [data-vw-sidebar="right"], .mat-drawer-opened,
+      [data-vw-sidebar="1"], .mat-drawer-opened,
       ms-run-settings, ms-right-side-panel {
         --color-surface: var(--vw-sidebar-bg) !important;
         --color-surface-container-lowest: var(--vw-sidebar-bg) !important;
@@ -1615,7 +1615,7 @@
       let best = null;
       while (cur && cur !== document.body && cur !== document.documentElement) {
         const r = cur.getBoundingClientRect();
-        if (r.height >= vh * 0.65 && r.width >= 150 && r.width <= 360 && r.left >= -20 && r.right > 60) {
+        if (r.height >= vh * 0.65 && r.width >= 150 && r.width <= Math.min(340, vw - 40) && r.left >= -20 && r.right > 60) {
           best = cur;
         }
         cur = cur.parentElement;
@@ -1625,21 +1625,6 @@
         best.style.removeProperty('background');
         best.style.removeProperty('background-color');
       }
-    }
-
-    // 2) Tìm khung Cài đặt bên phải (Run settings)
-    const runSet = document.querySelector('ms-run-settings, ms-right-side-panel');
-    if (runSet) {
-      let cur = runSet;
-      let bestR = runSet;
-      while (cur && cur !== document.body) {
-        const r = cur.getBoundingClientRect();
-        if (r.height >= vh * 0.6 && r.width >= 200 && r.width <= 440 && r.right >= vw - 30) {
-          bestR = cur;
-        }
-        cur = cur.parentElement;
-      }
-      bestR.setAttribute('data-vw-sidebar', 'right');
     }
 
     // 3) Đồng bộ trang History / Library (thẻ chat lịch sử, ô Search, thanh All/My files/Shared, tiêu đề History)
