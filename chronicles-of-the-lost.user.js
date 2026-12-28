@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.8
+// @version      1.0.9
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -955,13 +955,23 @@
       }
 
       /* 11) NÚT 3 CHẤM (DELETE / BRANCH / EDIT / RERUN) SẮC NÉT CẢ LIGHT & DARK */
+      /* Xóa sạch nền viên thuốc đen xám bọc quanh 2 nút ✓✓ và ⋮ */
       ms-chat-turn-options,
+      ms-chat-turn-options > div,
       ms-chat-turn .actions-container,
+      ms-chat-turn .actions,
       ms-chat-turn .turn-options,
       ms-chat-turn .chat-turn-options,
-      ms-chat-turn .turn-footer {
+      ms-chat-turn .hover-actions,
+      ms-chat-turn .turn-footer,
+      ms-chat-turn div:not(.chat-turn-container):has(> ms-chat-turn-options),
+      ms-chat-turn div:not(.chat-turn-container):has(> button[aria-haspopup="menu"]) {
         opacity: 1 !important;
         visibility: visible !important;
+        background: transparent !important;
+        background-color: transparent !important;
+        box-shadow: none !important;
+        border: none !important;
       }
       ms-chat-turn-options button,
       ms-chat-turn .actions-container button,
@@ -971,9 +981,9 @@
       ms-chat-turn button[aria-haspopup="menu"],
       [data-vw-history-card="1"] button[aria-haspopup="menu"] {
         color: var(--vw-text) !important;
-        background: var(--vw-accent-soft) !important;
-        border: 1px solid var(--vw-border-soft) !important;
-        border-radius: 3px !important;
+        background: var(--vw-btn-bg) !important;
+        border: 1px solid var(--vw-border) !important;
+        border-radius: 5px !important;
         opacity: 0.95 !important;
       }
       ms-chat-turn-options button:hover,
