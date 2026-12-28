@@ -1,13 +1,17 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.7
+// @version      1.0.8
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
 // @run-at       document-idle
 // @grant        GM_xmlhttpRequest
 // @grant        GM.xmlHttpRequest
+// @grant        GM_getValue
+// @grant        GM_setValue
+// @grant        GM.getValue
+// @grant        GM.setValue
 // @connect      api.github.com
 // @connect      raw.githubusercontent.com
 // @connect      *
@@ -304,8 +308,38 @@
     }
   })();
 
+  async function gmGet(key, fallback = '') {
+    try {
+      if (typeof GM !== 'undefined' && typeof GM.getValue === 'function') return await GM.getValue(key, fallback);
+      if (typeof GM_getValue === 'function') return GM_getValue(key, fallback);
+    } catch {}
+    return fallback;
+  }
+
+  function gmSet(key, val) {
+    try {
+      if (typeof GM !== 'undefined' && typeof GM.setValue === 'function') { GM.setValue(key, val); return; }
+      if (typeof GM_setValue === 'function') { GM_setValue(key, val); }
+    } catch {}
+  }
+
+  async function loadPersistedCfg() {
+    try {
+      const gmRaw = await gmGet(STORAGE_KEY, '');
+      const lsRaw = localStorage.getItem(STORAGE_KEY) || '';
+      const raw = gmRaw || lsRaw;
+      if (raw) {
+        cfg = { ...DEFAULT_CFG, ...JSON.parse(raw) };
+        if (!gmRaw) gmSet(STORAGE_KEY, raw);
+        if (!lsRaw) try { localStorage.setItem(STORAGE_KEY, raw); } catch {}
+      }
+    } catch {}
+  }
+
   const saveCfg = () => {
-    try { localStorage.setItem(STORAGE_KEY, JSON.stringify(cfg)); } catch {}
+    const json = JSON.stringify(cfg);
+    try { localStorage.setItem(STORAGE_KEY, json); } catch {}
+    gmSet(STORAGE_KEY, json);
   };
 
   const themeImages = {};
@@ -2107,7 +2141,7 @@
       const key = `${kind}|${totalReplies}|${prose.length}|${cfg.userLabel}|${cfg.aiPrefix}`;
       const cached = turnCache.get(turn);
       let st;
-      if (!force && cached && cached.key === key) {
+      if (!force && cached && cached.key === key && bar.firstElementChild) {
         st = cached.st;
       } else {
         st = estimateCounts(prose);
@@ -2811,10 +2845,21 @@
       timer = setTimeout(runLight, 380);
     });
     mo.observe(document.body, { childList: true, subtree: true });
+
+    let scrollTimer = null;
+    document.addEventListener('scroll', () => {
+      if (scrollTimer) return;
+      scrollTimer = setTimeout(() => {
+        scrollTimer = null;
+        refreshCounters(false);
+      }, 260);
+    }, { passive: true, capture: true });
+
     setInterval(updateRunButtons, 650);
   }
 
   async function init() {
+    await loadPersistedCfg();
     loadFont('Monsieur La Doulaise');
     loadFont('Cormorant Garamond');
     loadFont(cfg.customChatFont || cfg.chatFont);
@@ -2828,8 +2873,8 @@
     syncControls();
     renderGithubBgChips();
     startObserver();
-    setTimeout(snipeBackgroundBlockers, 800);
-    setTimeout(snipeBackgroundBlockers, 2000);
+    setTimeout(() => { snipeBackgroundBlockers(); refreshCounters(true); }, 900);
+    setTimeout(() => { snipeBackgroundBlockers(); refreshCounters(true); }, 2400);
     syncGithubRepo(!hadCache);
   }
 
