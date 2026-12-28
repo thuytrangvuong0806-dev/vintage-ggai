@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.5.0
+// @version      2.6.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -1219,31 +1219,52 @@
       }
       ms-autosize-textarea,
       ms-prompt-input-wrapper .text-wrapper {
+        position: relative !important;
         width: 100% !important;
-        min-height: 42px !important;
+        min-height: 44px !important;
       }
       ms-autosize-textarea textarea,
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
+        position: relative !important;
+        z-index: 2 !important;
+        background: transparent !important;
         font-family: 'Dancing Script', 'Cormorant Garamond', cursive !important;
         font-size: 22px !important;
         line-height: 1.45 !important;
-        min-height: 40px !important;
+        min-height: 42px !important;
         width: 100% !important;
         padding: 4px 4px !important;
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
       }
+      /* Ẩn placeholder gốc hay bị Safari cắt chữ */
       ms-autosize-textarea textarea::placeholder,
       ms-prompt-input-wrapper textarea::placeholder,
       ms-prompt-box textarea::placeholder {
+        color: transparent !important;
+        opacity: 0 !important;
+      }
+      /* Placeholder thư pháp riêng (HTML thật -> phóng bự bao nhiêu cũng nét 100%, không bao giờ mất chữ!) */
+      .vw-custom-ph {
+        position: absolute !important;
+        left: 4px !important;
+        right: 4px !important;
+        top: 0 !important;
+        bottom: 0 !important;
+        z-index: 1 !important;
+        display: flex !important;
+        align-items: center !important;
+        pointer-events: none !important;
+        user-select: none !important;
         font-family: 'Great Vibes', 'Dancing Script', cursive !important;
-        font-size: 26px !important;
-        line-height: 1.45 !important;
-        font-style: normal !important;
-        letter-spacing: 0.01em !important;
+        font-size: 25px !important;
+        line-height: 1.35 !important;
         color: var(--vw-muted) !important;
-        opacity: 0.92 !important;
+        opacity: 0.92;
+        transition: opacity 0.12s ease;
+        white-space: nowrap;
+        overflow: visible;
       }
       ms-prompt-input-wrapper button:not(.vw-run-btn) {
         background: var(--vw-accent-soft) !important;
@@ -1853,11 +1874,35 @@
     for (let i = 0; i < list.length; i++) list[i].remove();
   }
 
-  function enhancePromptBar() {
+  function syncCustomPlaceholders() {
     const tas = document.querySelectorAll('ms-autosize-textarea textarea, ms-prompt-input-wrapper textarea, ms-prompt-box textarea');
     for (let i = 0; i < tas.length; i++) {
-      if (cfg.placeholder && tas[i].placeholder !== cfg.placeholder) tas[i].placeholder = cfg.placeholder;
+      const ta = tas[i];
+      const host = ta.parentElement;
+      if (!host) continue;
+      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
+      let ph = host.querySelector(':scope > .vw-custom-ph');
+      if (!ph) {
+        ph = document.createElement('div');
+        ph.className = 'vw-custom-ph';
+        host.appendChild(ph);
+      }
+      const txt = cfg.placeholder || '';
+      if (ph.textContent !== txt) ph.textContent = txt;
+      ph.style.opacity = ta.value && ta.value.length > 0 ? '0' : '0.92';
+
+      if (!ta.dataset.vwPhBound) {
+        ta.dataset.vwPhBound = '1';
+        const toggle = () => { ph.style.opacity = ta.value.length > 0 ? '0' : '0.92'; };
+        ta.addEventListener('input', toggle);
+        ta.addEventListener('change', toggle);
+        ta.addEventListener('keyup', toggle);
+      }
     }
+  }
+
+  function enhancePromptBar() {
+    syncCustomPlaceholders();
     const wrapper = document.querySelector('ms-prompt-input-wrapper, ms-prompt-box');
     if (wrapper && !wrapper.querySelector(':scope > .vw-prompt-filigree')) {
       const f = document.createElement('div');
@@ -2255,7 +2300,8 @@
   }
 
   function updateRunButtons() {
-    const btns = document.querySelectorAll('ms-run-button button, run-button button, button.run-button, ms-prompt-input-wrapper button[type="submit"]');
+    syncCustomPlaceholders();
+const btns = document.querySelectorAll('ms-run-button button, run-button button, button.run-button, ms-prompt-input-wrapper button[type="submit"]');
     for (let i = 0; i < btns.length; i++) {
       const btn = btns[i];
       if (btn.closest('ms-chat-turn')) continue;
