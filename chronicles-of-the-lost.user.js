@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.6
+// @version      1.0.7
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -982,27 +982,25 @@
       }
 
       /* 12) KHUNG TIN NHẮN */
-      /* Xóa khoảng trống dư trên đầu khung cuộn & lề thừa hai bên để chữ cuộn sát dưới thanh Playground */
+      /* Giữ cuộn sát dưới thanh Playground, KHÔNG bung rộng 2 bên */
       ms-chunk-editor, section.chunk-editor, section.chunk-editor-main,
       ms-prompt-renderer, ms-chat-session, ms-autoscroll-container,
       .chat-view-container, .chat-container, .conversation-container,
       .turns-container, .chat-session-content {
         padding-top: 0 !important;
         margin-top: 0 !important;
-        padding-left: 0 !important;
-        padding-right: 0 !important;
       }
       ms-playground-toolbar, ms-toolbar {
         position: relative !important;
         z-index: 25 !important;
       }
 
-      /* Bung rộng khung đọc trên điện thoại (chừa nhẹ 18px bên phải cho thanh chấm cuộn) */
+      /* Khung đọc giữ nguyên tỉ lệ gọn đẹp như cũ */
       ms-chat-turn {
         display: block !important;
         max-width: var(--vw-chat-width) !important;
-        margin: 12px auto !important;
-        padding: 0 18px 0 10px !important;
+        margin: 16px auto !important;
+        padding: 0 20px !important;
         box-sizing: border-box !important;
         background: transparent !important;
       }
@@ -1019,7 +1017,7 @@
         border: 1px solid var(--vw-border) !important;
         border-radius: 10px !important;
         box-shadow: 0 6px 24px rgba(0, 0, 0, 0.24), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--vw-border-soft) !important;
-        padding: 13px 14px !important;
+        padding: 15px 18px !important;
         position: relative !important;
       }
       ms-chat-turn[data-vw-role="user"] .chat-turn-container,
