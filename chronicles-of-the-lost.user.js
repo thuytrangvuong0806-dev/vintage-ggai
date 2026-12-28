@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.10
+// @version      1.0.11
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -619,7 +619,7 @@
    * 4. NẠP FONT (MONSIEUR LA DOULAISE BAY LƯỢN CHO TIÊU ĐỀ MENU + CORMORANT)
    * ========================================================================= */
   const SINGLE_WEIGHT_SCRIPTS = new Set([
-    'Monsieur La Doulaise', 'Great Vibes', 'Pinyon Script', 'Italianno', 'Alex Brush', 'Mrs Saint Delafield'
+    'Monsieur La Doulaise', 'Great Vibes', 'Pinyon Script', 'Italianno', 'Alex Brush', 'Mrs Saint Delafield', 'Dancing Script'
   ]);
   const loadedFonts = new Set();
 
@@ -699,6 +699,7 @@
         --vw-cover-text: #F7F6EC;
         --vw-cover-scrim: linear-gradient(180deg, rgba(12,16,11,0.12), rgba(12,16,11,0.76));
         --vw-chat-font: 'Lora', Georgia, serif;
+--vw-user-font: 'Be Vietnam Pro', sans-serif;
         --vw-chat-size: 14px;
         --vw-chat-lh: 1.72;
         --vw-chat-width: 860px;
@@ -1093,6 +1094,14 @@
         line-height: var(--vw-chat-lh) !important;
         color: var(--vw-text) !important;
       }
+/* Font riêng cho khung tin nhắn của User để tách biệt rõ với AI */
+      ms-chat-turn[data-vw-role="user"] ms-text-chunk,
+      ms-chat-turn[data-vw-role="user"] ms-cmark-node,
+      ms-chat-turn[data-vw-role="user"] .turn-content,
+      ms-chat-turn[data-vw-role="user"] p,
+      ms-chat-turn[data-vw-role="user"] li {
+        font-family: var(--vw-user-font) !important;
+      }
       ms-chat-turn h1, ms-chat-turn h2, ms-chat-turn h3 {
         font-family: var(--vw-chat-font) !important;
         color: var(--vw-accent) !important;
@@ -1204,16 +1213,21 @@
       ms-autosize-textarea textarea,
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
-        font-family: var(--vw-chat-font) !important;
-        font-size: var(--vw-chat-size) !important;
+        font-family: 'Dancing Script', 'Cormorant Garamond', cursive !important;
+        font-size: 16.5px !important;
+        line-height: 1.45 !important;
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
       }
       ms-autosize-textarea textarea::placeholder,
       ms-prompt-input-wrapper textarea::placeholder,
       ms-prompt-box textarea::placeholder {
+        font-family: 'Great Vibes', 'Dancing Script', cursive !important;
+        font-size: 22px !important;
+        font-style: normal !important;
+        letter-spacing: 0.02em !important;
         color: var(--vw-muted) !important;
-        font-style: italic !important;
+        opacity: 0.92 !important;
       }
       ms-prompt-input-wrapper button:not(.vw-run-btn) {
         background: var(--vw-accent-soft) !important;
@@ -1960,7 +1974,11 @@
       return;
     }
     wrap.innerHTML = githubGallery.map((it, idx) => {
-      const label = it.name.replace(/\.[^.]+$/, '').slice(0, 22);
+      const themeId = THEME_ORDER[idx];
+      const themeName = themeId && THEMES[themeId] ? THEMES[themeId].name : '';
+      const rawName = it.name.replace(/\.[^.]+$/, '');
+      const isUglyFile = /^(img|dsc|pxl|screenshot|photo|image|pic|file|untitled)[_\-\s\d]*$/i.test(rawName) || /^[a-f0-9_\-]{8,}$/i.test(rawName);
+      const label = themeName || (isUglyFile ? `Folio ${String(idx + 1).padStart(2, '0')}` : rawName.slice(0, 22));
       const selected = cfg.useCustomBg && cfg.bgUrl === it.url ? ' vw-selected' : '';
       return `<button class="vw-chip${selected}" data-url="${it.url.replace(/"/g, '&quot;')}">${String(idx + 1).padStart(2, '0')} · ${label}</button>`;
     }).join('');
@@ -2870,6 +2888,9 @@
     await loadPersistedCfg();
     loadFont('Monsieur La Doulaise');
     loadFont('Cormorant Garamond');
+loadFont('Great Vibes');
+    loadFont('Dancing Script');
+    loadFont('Be Vietnam Pro');
     loadFont(cfg.customChatFont || cfg.chatFont);
     injectStyles();
     nukeFrozenLake();
