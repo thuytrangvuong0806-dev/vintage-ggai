@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.0.0
+// @version      2.1.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -699,7 +699,7 @@
         --vw-cover-text: #F7F6EC;
         --vw-cover-scrim: linear-gradient(180deg, rgba(12,16,11,0.12), rgba(12,16,11,0.76));
         --vw-chat-font: 'Lora', Georgia, serif;
---vw-user-font: 'Be Vietnam Pro', sans-serif;
+--vw-user-font: 'Nunito', sans-serif;
         --vw-chat-size: 14px;
         --vw-chat-lh: 1.72;
         --vw-chat-width: 860px;
@@ -1101,6 +1101,9 @@
       ms-chat-turn[data-vw-role="user"] p,
       ms-chat-turn[data-vw-role="user"] li {
         font-family: var(--vw-user-font) !important;
+        font-size: calc(var(--vw-chat-size) - 1.5px) !important;
+        font-weight: 600 !important;
+        line-height: 1.62 !important;
       }
       ms-chat-turn h1, ms-chat-turn h2, ms-chat-turn h3 {
         font-family: var(--vw-chat-font) !important;
@@ -1214,7 +1217,7 @@
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
         font-family: 'Dancing Script', 'Cormorant Garamond', cursive !important;
-        font-size: 16.5px !important;
+        font-size: 20px !important;
         line-height: 1.45 !important;
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
@@ -2890,7 +2893,7 @@
     loadFont('Cormorant Garamond');
 loadFont('Great Vibes');
     loadFont('Dancing Script');
-    loadFont('Be Vietnam Pro');
+    loadFont('Nunito');
     loadFont(cfg.customChatFont || cfg.chatFont);
     injectStyles();
     nukeFrozenLake();
