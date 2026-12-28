@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.0
+// @version      1.0.1
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -792,7 +792,7 @@
         border-color: var(--vw-border) !important;
         z-index: 85 !important;
       }
-      [data-vw-sidebar="1"], ms-navbar, mat-sidenav, .mat-drawer {
+      [data-vw-sidebar="1"], .mat-drawer-opened {
         box-shadow: 8px 0 36px rgba(0, 0, 0, 0.58) !important;
         border-right: 1px solid var(--vw-border) !important;
       }
@@ -1579,7 +1579,11 @@
     const vw = window.innerWidth;
     const vh = window.innerHeight;
 
-    // 1) Tìm chính xác khung Sidebar trái (chứa link Playground / History / Images / Documentation)
+    // 1) Chỉ gắn nền & viền cho Sidebar trái KHI ĐANG MỞ (đóng lại thì gỡ để không thò viền mép trái)
+    document.querySelectorAll('[data-vw-sidebar="1"]').forEach((el) => {
+      const r = el.getBoundingClientRect();
+      if (r.right <= 60 || r.width < 120) el.removeAttribute('data-vw-sidebar');
+    });
     const navAnchor = document.querySelector(
       'a[href*="/library"], a[href*="/history"], a[href*="/prompts/new_chat"], a[href*="/apps"]'
     );
@@ -1588,14 +1592,13 @@
       let best = null;
       while (cur && cur !== document.body && cur !== document.documentElement) {
         const r = cur.getBoundingClientRect();
-        if (r.height >= vh * 0.65 && r.width >= 150 && r.width <= 360 && r.left <= 30) {
+        if (r.height >= vh * 0.65 && r.width >= 150 && r.width <= 360 && r.left >= -20 && r.right > 60) {
           best = cur;
         }
         cur = cur.parentElement;
       }
       if (best) {
         best.setAttribute('data-vw-sidebar', '1');
-        // Xóa inline transparent nếu từng bị chạm nhầm
         best.style.removeProperty('background');
         best.style.removeProperty('background-color');
       }
@@ -1741,10 +1744,13 @@
       stage.style.setProperty('height', `${h}px`, 'important');
     }
     if (img) {
-      img.style.setProperty('width', `${w}px`, 'important');
-      img.style.setProperty('height', `${h}px`, 'important');
-      img.style.setProperty('max-width', `${w}px`, 'important');
-      img.style.setProperty('max-height', `${h}px`, 'important');
+      const pad = 16;
+      img.style.setProperty('top', `-${pad}px`, 'important');
+      img.style.setProperty('left', `-${pad}px`, 'important');
+      img.style.setProperty('width', `${w + pad * 2}px`, 'important');
+      img.style.setProperty('height', `${h + pad * 2}px`, 'important');
+      img.style.setProperty('max-width', `${w + pad * 2}px`, 'important');
+      img.style.setProperty('max-height', `${h + pad * 2}px`, 'important');
     }
   }
 
