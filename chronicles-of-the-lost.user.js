@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.5
+// @version      1.0.6
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -1002,7 +1002,7 @@
         display: block !important;
         max-width: var(--vw-chat-width) !important;
         margin: 12px auto !important;
-        padding: 0 18px 0 8px !important;
+        padding: 0 18px 0 10px !important;
         box-sizing: border-box !important;
         background: transparent !important;
       }
