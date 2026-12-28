@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      1.0.1
+// @version      1.0.2
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -767,11 +767,15 @@
       .cdk-overlay-container { z-index: 9000 !important; }
 
       /* 8) FIX TRIỆT ĐỂ 100% MENU BÊN TRÁI (≡) & BẢNG CÀI ĐẶT PHẢI (⚙️) — KHÔNG BAO GIỜ TRONG SUỐT! */
-      [data-vw-sidebar="1"],
-      ms-navbar, ms-sidenav, ms-nav-rail, ms-navigation, ms-console-sidenav,
-      ms-left-panel, ms-right-side-panel, ms-run-settings,
-      mat-sidenav, .mat-sidenav, .mat-drawer, .mat-drawer-inner-container,
-      nav, aside {
+      /* Khi menu trái đang ĐÓNG -> tắt sạch viền & bóng đổ gốc để không thò ra mép trái */
+      ms-navbar, ms-navbar > *, ms-sidenav, ms-nav-rail, ms-navigation,
+      ms-console-sidenav, mat-sidenav, .mat-sidenav, .mat-drawer, nav {
+        border: none !important;
+        box-shadow: none !important;
+      }
+      /* Chỉ bật nền đặc & viền khi menu trái/phải ĐANG MỞ */
+      [data-vw-sidebar="1"], [data-vw-sidebar="right"], .mat-drawer-opened,
+      ms-run-settings, ms-right-side-panel {
         --color-surface: var(--vw-sidebar-bg) !important;
         --color-surface-container-lowest: var(--vw-sidebar-bg) !important;
         --color-surface-container-low: var(--vw-sidebar-bg) !important;
@@ -789,7 +793,6 @@
         background: var(--vw-sidebar-bg) !important;
         background-color: var(--vw-sidebar-bg) !important;
         color: var(--vw-text) !important;
-        border-color: var(--vw-border) !important;
         z-index: 85 !important;
       }
       [data-vw-sidebar="1"], .mat-drawer-opened {
@@ -1047,11 +1050,31 @@
         margin: 10px 0 !important;
       }
       ms-chat-turn hr { border: none !important; height: 1px !important; background: var(--vw-border) !important; margin: 16px 0 !important; }
-      ms-chat-turn pre, ms-chat-turn code {
+      /* Chữ code ngắn trong dòng (vd: /start) */
+      ms-chat-turn :not(pre) > code {
         font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
-        background: var(--vw-accent-soft) !important;
+        background: rgba(128, 128, 128, 0.14) !important;
         color: var(--vw-text) !important;
+        padding: 1px 5px !important;
         border-radius: 3px !important;
+      }
+      /* Khối Code Block (Markdown / Code): nền trầm nhẹ tiệp với thẻ chat, không bị highlight chồng màu */
+      ms-chat-turn ms-code-block,
+      ms-chat-turn .code-block-container {
+        background: rgba(128, 128, 128, 0.08) !important;
+        border: 1px solid var(--vw-border-soft) !important;
+        border-radius: 6px !important;
+      }
+      ms-chat-turn pre,
+      ms-chat-turn pre code,
+      ms-chat-turn pre code * {
+        font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace !important;
+        background: transparent !important;
+        background-color: transparent !important;
+      }
+      ms-chat-turn pre,
+      ms-chat-turn pre code {
+        color: var(--vw-text) !important;
       }
 
       /* 13) BỘ ĐẾM TỪNG LƯỢT */
