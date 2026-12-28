@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.6.0
+// @version      2.8.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -1198,6 +1198,12 @@
         background: var(--vw-bot-grad) !important;
         padding-top: 4px !important;
       }
+/* Khi đang sửa output trong thẻ chat -> ẩn thanh prompt để không trồi lên che giữa màn hình */
+      body.vw-editing-turn ms-prompt-input-wrapper,
+      body.vw-editing-turn ms-prompt-box,
+      body.vw-editing-turn section.chunk-editor-main > footer {
+        display: none !important;
+      }
       .vw-prompt-filigree {
         max-width: var(--vw-chat-width);
         margin: 0 auto 2px auto;
@@ -1217,13 +1223,14 @@
         max-width: var(--vw-chat-width) !important;
         margin: 0 auto 4px auto !important;
       }
-      ms-autosize-textarea,
+      /* Chỉ áp dụng font bay bổng cho ô nhập prompt dưới đáy */
+      ms-prompt-input-wrapper ms-autosize-textarea,
+      ms-prompt-box ms-autosize-textarea,
       ms-prompt-input-wrapper .text-wrapper {
         position: relative !important;
         width: 100% !important;
         min-height: 44px !important;
       }
-      ms-autosize-textarea textarea,
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
         position: relative !important;
@@ -1238,8 +1245,21 @@
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
       }
-      /* Ẩn placeholder gốc hay bị Safari cắt chữ */
-      ms-autosize-textarea textarea::placeholder,
+      /* Ô khi bấm chỉnh sửa output / tin nhắn trong chat -> dùng Nunito gọn rõ dễ nhìn */
+      ms-chat-turn ms-autosize-textarea,
+      ms-chat-turn textarea {
+        font-family: 'Nunito', sans-serif !important;
+        font-size: var(--vw-chat-size) !important;
+        font-weight: 500 !important;
+        line-height: 1.65 !important;
+        color: var(--vw-text) !important;
+        caret-color: var(--vw-accent) !important;
+        background: transparent !important;
+      }
+      ms-chat-turn .vw-custom-ph {
+        display: none !important;
+      }
+      /* Ẩn placeholder gốc chỉ ở ô nhập prompt dưới đáy */
       ms-prompt-input-wrapper textarea::placeholder,
       ms-prompt-box textarea::placeholder {
         color: transparent !important;
@@ -2959,6 +2979,20 @@ const btns = document.querySelectorAll('ms-run-button button, run-button button,
         setTimeout(tagSidebarsAndHistory, 320);
       }
     }, { passive: true });
+// Tự ẩn thanh prompt khi đang mở bàn phím sửa output, đóng bàn phím/lưu xong là hiện lại ngay
+    document.addEventListener('focusin', (e) => {
+      if (e.target && e.target.closest && e.target.closest('ms-chat-turn textarea, ms-chat-turn [contenteditable]')) {
+        document.body.classList.add('vw-editing-turn');
+      }
+    }, true);
+    document.addEventListener('focusout', () => {
+      setTimeout(() => {
+        const ae = document.activeElement;
+        if (!ae || !ae.closest || !ae.closest('ms-chat-turn textarea, ms-chat-turn [contenteditable]')) {
+          document.body.classList.remove('vw-editing-turn');
+        }
+      }, 60);
+    }, true);
 
     setInterval(() => {
       if (Date.now() - lastScrollTs < 400) return;
