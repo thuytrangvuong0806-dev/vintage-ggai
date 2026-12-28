@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.8.0
+// @version      2.9.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -2280,80 +2280,7 @@ contain: strict;
       }
 
       seenStatsById.set(tid, { words: st.words, tokens: st.tokens });
-    } {
-      const m = meta[i];
-      if (m.kind) continue;
-      if (m.rawRole === 'model') {
-        const next = meta[i + 1];
-        if (next && (next.rawRole === 'model' || next.kind === 'reply')) m.kind = 'thought';
-        else m.kind = 'reply';
-      } else {
-        const stride = sawSeparateThought ? 3 : 2;
-        const pos = virtualUnclassified % stride;
-        if (pos === 0) m.kind = 'user';
-        else if (stride === 3 && pos === 1) m.kind = 'thought';
-        else m.kind = 'reply';
-        virtualUnclassified++;
-      }
-    }
-
-    let totalReplies = 0;
-    for (let i = 0; i < meta.length; i++) {
-      const m = meta[i];
-      const { turn, kind, prose, tid } = m;
-
-      turn.setAttribute('data-vw-role', kind === 'user' ? 'user' : 'model');
-
-      if (kind === 'thought') {
-        turnCache.set(turn, { rawLen: m.rawLen, rawRole: m.rawRole, hasThought: true, prose: '', kind: 'thought' });
-        turn.setAttribute('data-vw-thought-only', '1');
-        turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
-        continue;
-      }
-      turn.removeAttribute('data-vw-thought-only');
-
-      if (kind === 'reply') totalReplies++;
-
-      if (prose.length === 0) {
-        turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
-        continue;
-      }
-
-      const box = turn.querySelector('.chat-turn-container') || turn.firstElementChild || turn;
-      const bars = turn.querySelectorAll('.vw-turn-bar');
-      let bar = bars[0] || null;
-      for (let b = 1; b < bars.length; b++) bars[b].remove();
-      if (!bar) {
-        bar = document.createElement('div');
-        bar.className = 'vw-turn-bar';
-        box.prepend(bar);
-      } else if (bar.parentElement !== box) {
-        box.prepend(bar);
-      }
-
-      const key = `${kind}|${totalReplies}|${prose.length}|${cfg.userLabel}|${cfg.aiPrefix}`;
-      const cached = turnCache.get(turn);
-      let st;
-      if (!force && cached && cached.key === key && bar.firstElementChild) {
-        st = cached.st;
-      } else {
-        st = estimateCounts(prose);
-        turnCache.set(turn, { key, st, rawLen: m.rawLen, rawRole: m.rawRole, hasThought: m.hasThought, prose, kind });
-        if (kind === 'reply') {
-          bar.innerHTML = `
-            <span class="vw-meta-left">✦ ~${st.tokens.toLocaleString('en-US')} tok · ${st.words.toLocaleString('en-US')} words</span>
-            <span class="vw-meta-right">✦ ${esc(cfg.aiPrefix || 'Chương')} ${totalReplies}</span>
-          `;
-        } else {
-          bar.innerHTML = `
-            <span class="vw-user-tag">✦ ${esc(cfg.userLabel || 'LỜI DẪN')}</span>
-            <span class="vw-meta-left">${st.words.toLocaleString('en-US')} words · ~${st.tokens.toLocaleString('en-US')} tok</span>
-          `;
-        }
-      }
-
-      seenStatsById.set(tid, { words: st.words, tokens: st.tokens });
-    }
+    } 
 
     if (navBtns.length > allTurns.length) {
       const fromNav = Math.floor(navBtns.length / (sawSeparateThought ? 3 : 2));
