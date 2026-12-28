@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.9.0
+// @version      2.10.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -2094,6 +2094,21 @@ contain: strict;
       if (/^(thought|thoughts|thinking|thinking process|suy nghĩ)(\s*\(?[\d.,]+\s*s\)?)?$/i.test(clean)) {
         p.setAttribute('data-vw-is-thought', '1');
         found = true;
+      }
+    }
+
+    if (!found) {
+      const btns = turn.querySelectorAll('button, [role="button"]');
+      for (let i = 0; i < btns.length; i++) {
+        const clean = (btns[i].textContent || '')
+          .replace(/\b(auto_awesome|spark|sparkles|expand_more|expand_less|keyboard_arrow_down|keyboard_arrow_up|chevron_right|chevron_down)\b/gi, '')
+          .replace(/\s+/g, ' ')
+          .trim();
+        if (/^(thought|thoughts|thinking|thinking process|suy nghĩ)(\s*\(?[\d.,]+\s*s\)?)?$/i.test(clean)) {
+          const box = btns[i].closest('mat-expansion-panel, ms-prompt-chunk') || btns[i];
+          box.setAttribute('data-vw-is-thought', '1');
+          found = true;
+        }
       }
     }
     return found;
