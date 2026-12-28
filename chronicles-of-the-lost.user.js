@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.3.0
+// @version      2.4.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -814,6 +814,8 @@
       }
       /* Chỉ bật nền đặc & viền khi menu trái/phải ĐANG MỞ */
       [data-vw-sidebar="1"], .mat-drawer-opened,
+      ms-navbar, ms-sidenav, ms-nav-rail, ms-navigation, ms-console-sidenav,
+      mat-sidenav, .mat-sidenav, .mat-drawer, .mat-drawer-inner-container, nav,
       ms-run-settings, ms-right-side-panel {
         --color-surface: var(--vw-sidebar-bg) !important;
         --color-surface-container-lowest: var(--vw-sidebar-bg) !important;
@@ -1215,12 +1217,20 @@
         max-width: var(--vw-chat-width) !important;
         margin: 0 auto 4px auto !important;
       }
+      ms-autosize-textarea,
+      ms-prompt-input-wrapper .text-wrapper {
+        width: 100% !important;
+        min-height: 34px !important;
+      }
       ms-autosize-textarea textarea,
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
         font-family: 'Dancing Script', 'Cormorant Garamond', cursive !important;
-        font-size: 20px !important;
-        line-height: 1.45 !important;
+        font-size: 19px !important;
+        line-height: 1.5 !important;
+        min-height: 32px !important;
+        width: 100% !important;
+        padding: 2px 4px !important;
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
       }
@@ -1228,9 +1238,11 @@
       ms-prompt-input-wrapper textarea::placeholder,
       ms-prompt-box textarea::placeholder {
         font-family: 'Great Vibes', 'Dancing Script', cursive !important;
-        font-size: 22px !important;
+        font-size: 20px !important;
+        line-height: 1.5 !important;
         font-style: normal !important;
-        letter-spacing: 0.02em !important;
+        letter-spacing: 0.01em !important;
+        white-space: nowrap !important;
         color: var(--vw-muted) !important;
         opacity: 0.92 !important;
       }
@@ -2895,11 +2907,11 @@
       }, 340);
     }, { passive: true, capture: true });
 
-    // Chỉ kiểm tra Sidebar khi bấm nút trên thanh công cụ (không gây reflow lúc đang đọc/cuộn!)
+    // Kiểm tra Sidebar & History mỗi khi bấm nút/link (không chạy lúc cuộn -> vẫn 0 lag!)
     document.addEventListener('click', (e) => {
-      if (e.target && e.target.closest && e.target.closest('ms-playground-toolbar button, ms-toolbar button, header button, [data-vw-sidebar] a')) {
+      if (e.target && e.target.closest && e.target.closest('button, a')) {
         setTimeout(tagSidebarsAndHistory, 80);
-        setTimeout(tagSidebarsAndHistory, 300);
+        setTimeout(tagSidebarsAndHistory, 320);
       }
     }, { passive: true });
 
