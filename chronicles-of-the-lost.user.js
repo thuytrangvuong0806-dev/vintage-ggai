@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.4.0
+// @version      2.5.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -1220,17 +1220,17 @@
       ms-autosize-textarea,
       ms-prompt-input-wrapper .text-wrapper {
         width: 100% !important;
-        min-height: 34px !important;
+        min-height: 42px !important;
       }
       ms-autosize-textarea textarea,
       ms-prompt-input-wrapper textarea,
       ms-prompt-box textarea {
         font-family: 'Dancing Script', 'Cormorant Garamond', cursive !important;
-        font-size: 19px !important;
-        line-height: 1.5 !important;
-        min-height: 32px !important;
+        font-size: 22px !important;
+        line-height: 1.45 !important;
+        min-height: 40px !important;
         width: 100% !important;
-        padding: 2px 4px !important;
+        padding: 4px 4px !important;
         color: var(--vw-text) !important;
         caret-color: var(--vw-accent) !important;
       }
@@ -1238,11 +1238,10 @@
       ms-prompt-input-wrapper textarea::placeholder,
       ms-prompt-box textarea::placeholder {
         font-family: 'Great Vibes', 'Dancing Script', cursive !important;
-        font-size: 20px !important;
-        line-height: 1.5 !important;
+        font-size: 26px !important;
+        line-height: 1.45 !important;
         font-style: normal !important;
         letter-spacing: 0.01em !important;
-        white-space: nowrap !important;
         color: var(--vw-muted) !important;
         opacity: 0.92 !important;
       }
