@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.2.0
+// @version      2.3.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -2142,7 +2142,8 @@
 
       turn.setAttribute('data-vw-role', kind === 'user' ? 'user' : 'model');
 
-      if (kind === 'thought') { turnCache.set(turn, { rawLen: m.rawLen, rawRole: m.rawRole, hasThought: true, prose: '', kind: 'thought' }); {
+      if (kind === 'thought') {
+        turnCache.set(turn, { rawLen: m.rawLen, rawRole: m.rawRole, hasThought: true, prose: '', kind: 'thought' });
         turn.setAttribute('data-vw-thought-only', '1');
         turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
         continue;
