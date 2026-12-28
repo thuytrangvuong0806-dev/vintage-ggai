@@ -1,7 +1,7 @@
 // ==UserScript==
 // @name         Chronicles Of The Lost — GGAI Vintage Theme
 // @namespace    https://github.com/thuytrangvuong0806-dev/vintage-ggai
-// @version      2.7.0
+// @version      2.8.0
 // @description  Theme Vintage · Rustic · Whimsical cho Google AI Studio.
 // @author       thuytrangvuong0806-dev
 // @match        https://aistudio.google.com/*
@@ -646,22 +646,18 @@
     style.textContent = `
       /* 1) TRIỆT TIÊU Ô ĐÓNG BĂNG */
       ms-frozen-lake-overlay,
-      .ms-frozen-lake-overlay,
-      [class*="frozen-lake"],
-      [class*="frozen_lake"] {
+      .ms-frozen-lake-overlay {
         display: none !important;
-        visibility: hidden !important;
-        opacity: 0 !important;
         pointer-events: none !important;
-        width: 0 !important;
-        height: 0 !important;
-        overflow: hidden !important;
       }
+
 
       /* 2) ẨN SẠCH THINKING */
       body.vw-hide-thinking [data-vw-is-thought="1"],
       body.vw-hide-thinking ms-thought-chunk,
-      body.vw-hide-thinking [class*="thought" i],
+      body.vw-hide-thinking .thought-container,
+      body.vw-hide-thinking .thoughts-container,
+      body.vw-hide-thinking .thought-panel,
       body.vw-hide-thinking ms-chat-turn[data-vw-thought-only="1"] {
         display: none !important;
       }
@@ -759,6 +755,7 @@
         background: var(--vw-base-grad) !important;
         transform: translateZ(0);
         will-change: transform;
+contain: strict;
       }
       #vw-bg-img {
         position: absolute !important;
@@ -1063,8 +1060,10 @@
         display: block !important;
         background: var(--vw-card) !important;
         border: 1px solid var(--vw-border) !important;
+        outline: 1px solid var(--vw-border-soft) !important;
+        outline-offset: -5px !important;
         border-radius: 10px !important;
-        box-shadow: 0 2px 10px rgba(0, 0, 0, 0.20), inset 0 0 0 3px transparent, inset 0 0 0 4px var(--vw-border-soft) !important;
+        box-shadow: none !important;
         padding: 15px 18px !important;
         position: relative !important;
       }
@@ -1895,28 +1894,29 @@
   }
 
   function syncCustomPlaceholders() {
-    const tas = document.querySelectorAll('ms-autosize-textarea textarea, ms-prompt-input-wrapper textarea, ms-prompt-box textarea');
+    const tas = document.querySelectorAll('ms-prompt-input-wrapper textarea, ms-prompt-box textarea');
     for (let i = 0; i < tas.length; i++) {
       const ta = tas[i];
+      if (ta.closest('ms-chat-turn')) continue;
       const host = ta.parentElement;
       if (!host) continue;
-      if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
       let ph = host.querySelector(':scope > .vw-custom-ph');
       if (!ph) {
+        if (getComputedStyle(host).position === 'static') host.style.position = 'relative';
         ph = document.createElement('div');
         ph.className = 'vw-custom-ph';
         host.appendChild(ph);
       }
       const txt = cfg.placeholder || '';
       if (ph.textContent !== txt) ph.textContent = txt;
-      ph.style.opacity = ta.value && ta.value.length > 0 ? '0' : '0.92';
+      const wantOp = ta.value && ta.value.length > 0 ? '0' : '0.92';
+      if (ph.style.opacity !== wantOp) ph.style.opacity = wantOp;
 
       if (!ta.dataset.vwPhBound) {
         ta.dataset.vwPhBound = '1';
         const toggle = () => { ph.style.opacity = ta.value.length > 0 ? '0' : '0.92'; };
         ta.addEventListener('input', toggle);
         ta.addEventListener('change', toggle);
-        ta.addEventListener('keyup', toggle);
       }
     }
   }
@@ -2156,21 +2156,24 @@
     const allTurns = Array.from(document.querySelectorAll('ms-chat-turn'));
     const navBtns = Array.from(document.querySelectorAll('ms-prompt-scrollbar button, ms-items-scrollbar button'));
 
+    const lastIdx = allTurns.length - 1;
     const meta = allTurns.map((turn, idx) => {
       const tid = turn.id || turn.getAttribute('data-turn-id') || `idx_${idx}`;
-      const rawLen = (turn.textContent || '').length;
       const cached = turnCache.get(turn);
 
-      // Đường tắt O(1): nếu độ dài chữ thẻ này không đổi -> dùng thẳng kết quả cũ, không quét DOM lại!
+      // Siêu nhanh O(1): Các lượt cũ (không phải 2 lượt cuối đang stream) đã gắn thanh đếm ổn định -> KHÔNG đọc turn.textContent!
+      if (!force && cached && idx < lastIdx - 1) {
+        if (cached.kind === 'thought' && turn.hasAttribute('data-vw-thought-only')) {
+          return { turn, idx, tid, rawLen: cached.rawLen, rawRole: cached.rawRole, hasThought: true, prose: '', kind: 'thought', skipRender: true };
+        }
+        if (cached.bar && cached.bar.isConnected && cached.bar.firstElementChild) {
+          return { turn, idx, tid, rawLen: cached.rawLen, rawRole: cached.rawRole, hasThought: cached.hasThought, prose: cached.prose, kind: cached.kind, skipRender: true };
+        }
+      }
+
+      const rawLen = (turn.textContent || '').length;
       if (!force && cached && cached.rawLen === rawLen && cached.kind) {
-        return {
-          turn, idx, tid, rawLen,
-          rawRole: cached.rawRole,
-          hasThought: cached.hasThought,
-          prose: cached.prose,
-          kind: cached.kind,
-          fromFastCache: true
-        };
+        return { turn, idx, tid, rawLen, rawRole: cached.rawRole, hasThought: cached.hasThought, prose: cached.prose, kind: cached.kind, skipRender: false };
       }
 
       const rawRole = detectRawRole(turn);
@@ -2190,11 +2193,94 @@
       }
 
       if (kind) knownKindById.set(tid, kind);
-      return { turn, idx, tid, rawLen, rawRole, hasThought, prose, kind, fromFastCache: false };
+      return { turn, idx, tid, rawLen, rawRole, hasThought, prose, kind, skipRender: false };
     });
 
     let virtualUnclassified = 0;
     for (let i = 0; i < meta.length; i++) {
+      const m = meta[i];
+      if (m.kind) continue;
+      if (m.rawRole === 'model') {
+        const next = meta[i + 1];
+        if (next && (next.rawRole === 'model' || next.kind === 'reply')) m.kind = 'thought';
+        else m.kind = 'reply';
+      } else {
+        const stride = sawSeparateThought ? 3 : 2;
+        const pos = virtualUnclassified % stride;
+        if (pos === 0) m.kind = 'user';
+        else if (stride === 3 && pos === 1) m.kind = 'thought';
+        else m.kind = 'reply';
+        virtualUnclassified++;
+      }
+    }
+
+    let totalReplies = 0;
+    for (let i = 0; i < meta.length; i++) {
+      const m = meta[i];
+      const { turn, kind, prose, tid } = m;
+
+      if (kind === 'thought') {
+        if (!m.skipRender) {
+          turnCache.set(turn, { rawLen: m.rawLen, rawRole: m.rawRole, hasThought: true, prose: '', kind: 'thought', bar: null });
+          if (turn.getAttribute('data-vw-role') !== 'model') turn.setAttribute('data-vw-role', 'model');
+          if (!turn.hasAttribute('data-vw-thought-only')) turn.setAttribute('data-vw-thought-only', '1');
+          turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
+        }
+        continue;
+      }
+
+      if (kind === 'reply') totalReplies++;
+
+      // Nếu lượt cũ đã có thanh đếm & đúng số chương -> bỏ qua toàn bộ thao tác DOM!
+      const cached = turnCache.get(turn);
+      const key = `${kind}|${totalReplies}|${prose.length}|${cfg.userLabel}|${cfg.aiPrefix}`;
+      if (m.skipRender && cached && cached.key === key) continue;
+
+      const wantRole = kind === 'user' ? 'user' : 'model';
+      if (turn.getAttribute('data-vw-role') !== wantRole) turn.setAttribute('data-vw-role', wantRole);
+      if (turn.hasAttribute('data-vw-thought-only')) turn.removeAttribute('data-vw-thought-only');
+
+      if (prose.length === 0) {
+        if (turn.querySelector('.vw-turn-bar')) turn.querySelectorAll('.vw-turn-bar').forEach((b) => b.remove());
+        continue;
+      }
+
+      const box = turn.querySelector('.chat-turn-container') || turn.firstElementChild || turn;
+      let bar = (cached && cached.bar && cached.bar.isConnected) ? cached.bar : null;
+      if (!bar) {
+        const bars = turn.querySelectorAll('.vw-turn-bar');
+        bar = bars[0] || null;
+        for (let b = 1; b < bars.length; b++) bars[b].remove();
+        if (!bar) {
+          bar = document.createElement('div');
+          bar.className = 'vw-turn-bar';
+          box.prepend(bar);
+        } else if (bar.parentElement !== box) {
+          box.prepend(bar);
+        }
+      }
+
+      let st;
+      if (!force && cached && cached.key === key && bar.firstElementChild) {
+        st = cached.st;
+      } else {
+        st = estimateCounts(prose);
+        turnCache.set(turn, { key, st, bar, rawLen: m.rawLen, rawRole: m.rawRole, hasThought: m.hasThought, prose, kind });
+        if (kind === 'reply') {
+          bar.innerHTML = `
+            <span class="vw-meta-left">✦ ~${st.tokens.toLocaleString('en-US')} tok · ${st.words.toLocaleString('en-US')} words</span>
+            <span class="vw-meta-right">✦ ${esc(cfg.aiPrefix || 'Chương')} ${totalReplies}</span>
+          `;
+        } else {
+          bar.innerHTML = `
+            <span class="vw-user-tag">✦ ${esc(cfg.userLabel || 'LỜI DẪN')}</span>
+            <span class="vw-meta-left">${st.words.toLocaleString('en-US')} words · ~${st.tokens.toLocaleString('en-US')} tok</span>
+          `;
+        }
+      }
+
+      seenStatsById.set(tid, { words: st.words, tokens: st.tokens });
+    } {
       const m = meta[i];
       if (m.kind) continue;
       if (m.rawRole === 'model') {
@@ -2431,7 +2517,7 @@ const btns = document.querySelectorAll('ms-run-button button, run-button button,
     if (!document.getElementById('vw-bg-stage')) {
       const stage = document.createElement('div');
       stage.id = 'vw-bg-stage';
-      stage.innerHTML = `<img id="vw-bg-img" referrerpolicy="no-referrer" alt=""><div id="vw-bg-wash"></div>`;
+      stage.innerHTML = `<img id="vw-bg-img" decoding="async" referrerpolicy="no-referrer" alt=""><div id="vw-bg-wash"></div>`;
       document.body.prepend(stage);
     }
 
@@ -2946,9 +3032,8 @@ const btns = document.querySelectorAll('ms-run-button button, run-button button,
 
     const runLight = () => {
       timer = null;
-      // Nếu người dùng đang vuốt cuộn thì hoãn lại, chờ dừng hẳn mới chạy -> 0 giật!
-      if (Date.now() - lastScrollTs < 350) {
-        timer = setTimeout(runLight, 360);
+      if (performance.now() - lastScrollTs < 420) {
+        timer = setTimeout(runLight, 450);
         return;
       }
       nukeFrozenLake();
@@ -2957,19 +3042,23 @@ const btns = document.querySelectorAll('ms-run-button button, run-button button,
     };
 
     const mo = new MutationObserver(() => {
-      if (timer) return;
-      timer = setTimeout(runLight, 550);
+      if (timer || performance.now() - lastScrollTs < 420) return;
+      timer = setTimeout(runLight, 600);
     });
     mo.observe(document.body, { childList: true, subtree: true });
 
-    // Trailing debounce: xóa hẹn giờ cũ mỗi khi còn đang cuộn -> chỉ cập nhật 1 lần khi dừng cuộn!
+    const checkScrollEnd = () => {
+      const gap = performance.now() - lastScrollTs;
+      if (gap < 400) {
+        scrollTimer = setTimeout(checkScrollEnd, 420 - gap);
+        return;
+      }
+      scrollTimer = null;
+      refreshCounters(false);
+    };
     document.addEventListener('scroll', () => {
-      lastScrollTs = Date.now();
-      clearTimeout(scrollTimer);
-      scrollTimer = setTimeout(() => {
-        scrollTimer = null;
-        refreshCounters(false);
-      }, 340);
+      lastScrollTs = performance.now();
+      if (!scrollTimer) scrollTimer = setTimeout(checkScrollEnd, 420);
     }, { passive: true, capture: true });
 
     // Kiểm tra Sidebar & History mỗi khi bấm nút/link (không chạy lúc cuộn -> vẫn 0 lag!)
@@ -2995,7 +3084,7 @@ const btns = document.querySelectorAll('ms-run-button button, run-button button,
     }, true);
 
     setInterval(() => {
-      if (Date.now() - lastScrollTs < 400) return;
+      if (performance.now() - lastScrollTs < 500) return;
       updateRunButtons();
     }, 900);
   }
